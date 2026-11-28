@@ -1,0 +1,7 @@
+title: Data Mining Preprocessing
+author: Trương Nhật Phát
+execute:
+  execute_notebooks: force
+  timeout: 300
+  allow_errors: false
+  raise_on_error: true
