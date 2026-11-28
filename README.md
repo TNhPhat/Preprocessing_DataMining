@@ -5,6 +5,8 @@
 
 This individual project uses Python notebooks to compare preprocessing techniques on two types of data. The notebooks and comparative report form one Jupyter Book.
 
+[Open the Jupyter Book on GitHub Pages](https://tnhphat.github.io/Preprocessing_DataMining/)
+
 | Part | Dataset | Scope |
 | --- | --- | --- |
 | (a) Time series | [UCI Bike Sharing](https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset) | Daily Capital Bikeshare rentals in 2011–2012. Use `day.csv` to study seasonality, gaps, and features for next-day forecasts. |
