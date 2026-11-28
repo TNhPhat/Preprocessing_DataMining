@@ -28,6 +28,10 @@ jupyter-book build book --all --warningiserror
 
 Open `book/_build/html/index.html`. The build executes the notebooks. The first build needs internet access to download the datasets, which the notebooks cache under `data/raw/`. Save generated data under `data/processed/` if needed. Both directories are excluded from version control except for their placeholders.
 
+## Publish
+
+Select **GitHub Actions** as the Pages source in the repository settings. The publishing workflow executes the notebooks on pull requests to `main` and publishes the HTML on pushes to `main` or the initial `feat/book-setup` branch.
+
 ## Resources
 
 - [Course project brief](https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/preprocessing/)
