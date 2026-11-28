@@ -32,7 +32,7 @@ Open `book/_build/html/index.html`. The build executes the notebooks. The first 
 
 ## Publish
 
-Select **GitHub Actions** as the Pages source in the repository settings. The publishing workflow executes the notebooks on pull requests to `main` and publishes the HTML on pushes to `main` or the initial `feat/book-setup` branch.
+Select **GitHub Actions** as the Pages source in the repository settings. The publishing workflow executes the notebooks on pull requests to `main` and publishes the HTML on pushes to `main`.
 
 ## Resources
 
