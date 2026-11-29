@@ -1,3 +1,10 @@
+# Jupyter Book output and downloaded or generated data
+/book/_build/
+/data/raw/*
+!/data/raw/.gitkeep
+/data/processed/*
+!/data/processed/.gitkeep
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
