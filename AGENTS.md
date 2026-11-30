@@ -9,6 +9,7 @@
 
 ## Branches and commits
 
+- Before starting work, run `git fetch origin` and `git pull --ff-only` on the current tracked branch. Base the new branch on the latest relevant upstream commit.
 - Use `feat/<short-name>` for new work, `fix/<short-name>` for fixes, and `report/<short-name>` for report work. Use lowercase, hyphenated names.
 - Commit each coherent, working change as you go. Keep messages short and specific, for example `feat: add bike-sharing loader`, `fix: keep the chronological split intact`, or `report: compare interpolation errors`.
 
