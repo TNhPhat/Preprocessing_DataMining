@@ -103,11 +103,11 @@ For each experiment, write the method and formula where applicable, run the code
 
 **Checklist**
 
-- [ ] Porter, Snowball, and WordNet have collision rates and five-fold CV results.
-- [ ] BoW, the three TF-IDF settings, and Word2Vec have dimensionality and sparsity results.
-- [ ] Same-label and different-label similarity, silhouette, and t-SNE are reported.
-- [ ] Sentence Transformer and TF-IDF have comparable K-Means and Linear SVM results.
-- [ ] Part (b) runs end to end.
+- [x] Porter, Snowball, and WordNet have collision rates and five-fold CV results.
+- [x] BoW, the three TF-IDF settings, and Word2Vec have dimensionality and sparsity results.
+- [x] Same-label and different-label similarity, silhouette, and t-SNE are reported.
+- [x] Sentence Transformer and TF-IDF have comparable K-Means and Linear SVM results.
+- [x] Part (b) runs end to end.
 
 ## Thursday, 3 December · 4 hours
 
