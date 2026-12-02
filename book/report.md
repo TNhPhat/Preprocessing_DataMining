@@ -8,6 +8,14 @@
 
 The reconstruction scores come from one randomly masked training sample and the variance ratios measure in-sample fit. Next-day forecast quality will be assessed on the separate chronological holdout using MAE and RMSE.
 
+- **Anomalies.** The Z-score, MAD residual, and Isolation Forest rules flagged 16, 88, and 28 training dates respectively. Their overlap table is reported in the notebook. These detectors support review of unusual observations and do not justify automatic deletion.
+- **Forecasting.** On the 147-date chronological holdout, the lag-only Random Forest had MAE 896.36 and RMSE 1,290.09 rentals. The expanded history-only feature model had MAE 1,009.27 and RMSE 1,442.77. The last-week baseline had MAE 1,194.73 and RMSE 1,759.66. The lag-only model is preferred for this split, while the expanded feature set remains useful for analyzing calendar effects.
+- **Granger screen.** Differenced weather and rental series produced exploratory screened directions including windspeed to rentals (p = 0.0021), temperature to rentals (p = 0.0099), and rentals to temperature (p = 0.0296) at one-day lag. These are predictive associations across multiple tests and are not physical causality claims.
+
 ## IMDb reviews
 
-For movie reviews, the comparison evaluates how cleaning changes vocabulary coverage and whether different representations retain information about sentiment. Classifier comparisons will use consistent splits and metrics.
+The training and test splits each contain 12,500 negative and 12,500 positive reviews. The Mann–Whitney test for review word counts returned p = 0.6491. The first 10,000 vocabulary types had an estimated Zipf slope of -1.208.
+
+- **Normalization.** The pipeline reduced the training vocabulary from 79,718 raw types to 79,629 after the final whitespace stage, while the mean tokenized review length fell from 236.41 to 232.30 words. HTML removal produced the largest early length change in this dataset.
+- **Tokenization.** Word and sentence-word tokenization each had vocabulary size 79,629 and test OOV rate 0.99%. Character tokenization had 38 symbols and zero OOV under the observed character set. The 10,000-target BPE tokenizer learned 9,942 observed tokens, averaged 260.51 test tokens per review, and had zero OOV under its explicit unknown-token rule.
+- **Stop words.** Removing the scikit-learn English stop-word list reduced the count-vector vocabulary from 46,952 to 46,642 and improved Multinomial Naive Bayes accuracy from 0.8134 to 0.8206. Macro F1 increased from 0.8126 to 0.8199. Mean token–label mutual information on the fixed 2,000-feature diagnostic subset was 0.0001 for both variants. The next chapter will compare stemming, lemmatization, and richer vector representations.
