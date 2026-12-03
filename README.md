@@ -36,5 +36,9 @@ Select **GitHub Actions** as the Pages source in the repository settings. The pu
 
 ## Resources
 
+The text chapter also downloads the NLTK WordNet corpus and the pretrained all-MiniLM-L6-v2 model on its first run. Allow several minutes for the complete build on CPU. Subsequent builds reuse cached downloads. Cross-validation learns TF-IDF vocabularies inside each fold. Feature-space plots use seeded subsets documented in the notebook.
+
+The dependency file pins the Word2Vec and Sentence Transformer implementation packages together with compatible Hugging Face and PyTorch versions. The notebook timeout is 900 seconds per cell.
+
 - [Course project brief](https://hcmus-cs-ta.github.io/lab-book/data-mining/projects/preprocessing/)
 - [Jupyter Book build guide](https://jupyterbook.org/v1/start/build.html)
