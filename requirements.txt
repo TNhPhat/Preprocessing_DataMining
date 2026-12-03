@@ -6,3 +6,8 @@ numpy==2.2.6
 pandas==2.3.3
 scipy==1.16.3
 statsmodels==0.14.6
+holidays==0.109
+scikit-learn==1.9.1
+nltk==3.9.2
+tokenizers==0.23.3
+wordcloud==1.9.4
