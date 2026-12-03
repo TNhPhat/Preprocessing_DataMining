@@ -9,10 +9,10 @@ statsmodels==0.14.6
 holidays==0.109
 scikit-learn==1.9.1
 nltk==3.9.2
-tokenizers==0.23.3
+tokenizers==0.22.1
 wordcloud==1.9.4
 gensim==4.4.0
-sentence-transformers==6.3.0
-torch==2.15.0
-transformers==5.25.0
-huggingface-hub==2.5.0
+sentence-transformers==5.1.2
+torch==2.9.0
+transformers==4.57.1
+huggingface-hub==0.36.0
