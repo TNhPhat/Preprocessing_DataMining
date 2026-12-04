@@ -2,34 +2,71 @@
 
 ## Bike rentals
 
-Linear interpolation gives the lowest reconstruction errors on the shared mask of 29 out of 584 training days, with MAE 663.67 and RMSE 944.99 rentals. I would choose it for retrospective gaps when observations on both sides are available. Forward fill is useful when a gap must be filled using past values alone. These scores come from one random mask, so they provide a limited comparison of reconstruction performance.
+### Data and reconstruction
 
-The stationarity tests disagree on the raw level. ADF and Phillips-Perron reach different decisions about a unit root, and KPSS rejects level stationarity. After first differencing, both unit-root tests reject and KPSS is consistent with level stationarity. First differences are therefore the working choice for analyses that require stationarity. Keeping rental counts as the forecast target makes the prediction errors easier to interpret.
+The UCI Bike Sharing daily file contains 731 observations from 2011–2012. The first 584 dates support method choices, and the last 147 form the chronological forecast holdout. Same-day casual and registered counts sum to the target and are excluded from predictors, together with realized target-day weather.
 
-The additive weekly decomposition has the lowest residual variance ratio at 16.48%. Multiplicative decomposition gives 16.63%, and robust STL gives 18.15%. These ratios describe in-sample fit. I retain the STL components for descriptive anomaly analysis, while forecasting features use only the history available at each prediction cutoff.
+Linear interpolation leads on the original shared mask of 29 training dates (MAE 663.67; RMSE 944.99 rentals). Across 20 paired masks, its mean MAE is 547.50 and mean RMSE is 809.73, with an RMSE standard deviation of 184.78. This supports choosing it for retrospective interior gaps under the simulated mechanism. It requires observations on both sides. The experiment does not establish performance on prolonged outages or missingness associated with unusual demand. Following the course Q&A, Ljung–Box uses only the 29 interpolation residuals at masked dates, sorted chronologically. Its lags 7 and 14 count masked observations, whose calendar gaps vary. The nominal test therefore examines dependence in that ordered sequence; large p-values do not certify preservation of calendar-day dependence.
 
-The Z-score, MAD residual, and Isolation Forest rules flag 16, 88, and 28 training dates respectively. Their overlap identifies observations flagged by more than one method. Each flagged value needs contextual review before removal or replacement.
+### Transformations and anomalies
 
-Forecasting uses the final 147 dates as a chronological holdout. Rental observations from earlier holdout dates become available for subsequent one-day forecasts, matching daily use. On these same dates, the lag-only Random Forest achieves MAE 896.36 and RMSE 1,290.09 rentals. The expanded model gives MAE 1,009.27 and RMSE 1,442.77, while the last-week baseline gives MAE 1,194.73 and RMSE 1,759.66. I would use the lag-only model for this split. The expanded model still provides a way to examine calendar effects, although its added features increase forecast error here.
+ADF and Phillips–Perron disagree on the raw rental level, while KPSS rejects level stationarity. After first differencing, both unit-root tests reject and KPSS is consistent with level stationarity. First differences are the working representation for the Granger analysis; forecasting retains rental counts so its errors stay in rental units.
 
-The Granger screen uses differenced weather and rental series from the training period. Each ordered pair has a reported direction, selected lag, and p-value. Taking the minimum p-value over several lags and pairs makes the screen exploratory. The graph describes predictive relationships that would need further evidence for a causal interpretation.
+The additive weekly decomposition has the lowest residual variance ratio, 16.48%, compared with 16.63% for the multiplicative model and 18.15% for robust STL on the same 578 dates. These are descriptive fit measures. STL is retained for its local components, with separate history-only fits for forecasting.
+
+On 555 common dates, Z-score on the deseasonalized series flags no dates, STL–MAD flags 86 (15.50%), and Isolation Forest flags 28 (5.05%). The latter two have Jaccard overlap 0.267. Removing seasonality leaves the trend in the Z-score input, which broadens its global reference scale. Removing trend as well changes what counts as a departure; the detectors therefore answer different diagnostic questions.
+
+The context table links flags to observed weather and calendar variables. For example, 22 April 2012 has 1,027 rentals, residual −5,573 and 6,105 fewer rentals than a week earlier, alongside light precipitation and high humidity. Similar conditions accompany the low demand on 29 October 2011. Other large negative residuals occur on working days without extreme humidity. These observations motivate review without establishing causes or justifying automatic deletion.
+
+### Forecast feature ablation
+
+PACF on training dates selects p = 8 under the declared interval-based rule. Each model uses lags 1–8 and the same 494 training / 147 test rows after the 90-day history requirement. STL trend, seasonal, residual and deseasonalized features are computed from the 90 observations preceding each target date. A target-value perturbation check confirms that changing the target cannot change that day's predictors. Calendar inputs include cyclic encodings, holidays and a predeclared Halloween candidate. Only one Halloween occurs in the original training period, so its separate demand effect cannot be estimated reliably from this experiment.
+
+| Model | MAE (rentals) | RMSE (rentals) | RMSE change vs lag-only |
+| --- | ---: | ---: | ---: |
+| Lag-only Random Forest | 860.46 | 1,245.85 | 0.00% |
+| Lag + calendar | 873.55 | 1,222.30 | −1.89% |
+| Lag + STL | 873.79 | 1,244.62 | −0.10% |
+| Lag + rolling | 1,026.93 | 1,458.89 | +17.10% |
+| All feature groups | 1,003.92 | 1,438.58 | +15.47% |
+| Last-day baseline | 878.39 | 1,282.32 | +2.93% |
+| Last-week baseline | 1,194.73 | 1,759.66 | +41.24% |
+
+Calendar features give the lowest RMSE, while lag-only has the lowest MAE. STL alone has little effect, and rolling features increase error in this configuration. Adding every group does not improve this small sample. Correlated summaries and changing demand levels are plausible explanations, but this ablation does not isolate them. The results describe this holdout, which permits observed earlier test days to enter subsequent one-day forecasts; they do not measure a fixed-origin 147-day forecast. Additional chronological validation is needed for model selection, and small differences should not be treated as established improvements.
+
+### Granger diagnostics
+
+The first-differenced rental and weather variables meet the stated stationarity decision rule. BIC selects a stable four-variable VAR(2). Six directions pass Benjamini–Hochberg correction across the 12 conditional tests, including temperature → rentals (adjusted p = 0.01126). Residual whiteness is nevertheless rejected at p = 7.44 × 10⁻¹⁵. The graph therefore presents nominal exploratory associations under an incomplete lag specification. It does not establish confirmed predictive relationships or physical causation and does not change the forecasting inputs.
 
 ## IMDb reviews
 
-The official training and test splits each contain 12,500 negative and 12,500 positive reviews. The Mann-Whitney test for review word counts gives p = 0.6491. The estimated Zipf slope over the first 10,000 vocabulary types is -1.208.
+### Data and normalization
 
-Normalization reduces the training vocabulary from 79,718 raw types to 79,629 after the final whitespace stage. Mean tokenized review length falls from 236.41 to 232.30 words, with HTML removal producing the largest early change in length.
+IMDb provides 25,000 training and 25,000 test reviews, each balanced across negative and positive labels. The input audit finds no missing or empty texts, but finds 96 repeated texts within training and 199 within test. The experiments preserve the official partitions. These historical English movie reviews do not cover neutral sentiment or general-domain writing. The Mann–Whitney word-length test gives p = 0.6491, and the estimated Zipf slope over the first 10,000 vocabulary types is −1.208.
 
-The tokenizer comparisons measure vocabulary size, sequence length, and test OOV. Complete sentences form 264,092 training types and have 97.26% test OOV, so their coverage depends heavily on repeated wording. Word and BPE tokens provide finer units for sentiment modeling. Character tokens preserve coverage at the cost of longer sequences.
+The normalization audit uses case-sensitive whitespace tokens throughout. Vocabulary falls from 280,617 raw types to 86,240 after cleaning, a 69.27% reduction. Lowercasing alone reduces the preceding vocabulary by 11.08% without changing lengths. Special-character replacement reduces vocabulary size by 62.74%, while slightly increasing whitespace-token counts by splitting some punctuation-joined strings. Mean length changes from 233.79 to 232.34 such tokens. Whitespace collapse leaves this vocabulary unchanged but reduces mean character length from 1,303.01 to 1,264.46. Stage-by-stage quantiles and boxplots show the effects on the whole length distribution. The downstream lowercase NLTK word tokenizer uses a different definition and yields 79,629 training types; that figure is not a competing estimate of the whitespace vocabulary.
 
-Removing scikit-learn's English stop words reduces the count-vector vocabulary from 46,952 to 46,642. Multinomial Naive Bayes accuracy rises from 0.8134 to 0.8206, and macro F1 rises from 0.8126 to 0.8199. Mean token-label mutual information is 0.0001 for both variants on the fixed 2,000-feature diagnostic subset. Stop-word removal helps this classifier under the tested setup.
+### Tokenization and stopwords
 
-The unchanged-word baseline has five-fold macro F1 0.8879. Porter, Snowball, and WordNet score 0.8852, 0.8853, and 0.8866 respectively. Their vocabulary collision rates describe how much each transformation merges distinct words. I would retain the original word forms for this pipeline, although the score differences are small.
+Complete sentences form 264,092 training types and have 97.26% test OOV, compared with 0.99% for words and 0% for characters and BPE in this cleaned corpus. Average test sequences contain 10.65 sentences, 227.07 words, 260.51 BPE units or 1,234.35 characters. These rates describe coverage at different units. An unseen sentence can still consist entirely of familiar words.
 
-The feature-space analysis compares BoW, TF-IDF with 1 to 3 grams, and Word2Vec document means on a fixed random subset. Dimensions and sparsity describe the size of each representation. Within-class and between-class cosine similarity and silhouette score describe its geometry. The t-SNE plots use the same 600-review subset for all representations.
+| Stopword policy | Count vocabulary | Naive Bayes accuracy | Macro F1 | Mean MI over shared universe (nats) |
+| --- | ---: | ---: | ---: | ---: |
+| Keep | 46,952 | 0.8134 | 0.8126 | 0.00009235 |
+| Remove | 46,642 | 0.8206 | 0.8199 | 0.00008738 |
 
-That t-SNE subset takes the first sorted indices from the larger random sample. IMDb is ordered by label, so the displayed class proportions are uneven. The plots describe the geometry of this subset. The larger quantitative sample and cross-validation results provide a stronger basis for judging class separation.
+MI uses binary document presence for every word in the complete reference training vocabulary. Removed columns become constant zero for the shared-universe average. The remaining active words average 0.00008796 nats. The 310 removed stopwords average 0.00075270 nats before removal, which exceeds the retained-word average. Negations such as “no” (MI 0.01143) and “not” (0.00228) are among the removed words. Stopword removal improves this Naive Bayes comparison while reducing measured word-label information. Its benefit therefore depends on the classifier and feature interactions; the result does not justify treating every removed word as irrelevant.
 
-The advanced comparison uses the same 1,200 seeded training reviews for TF-IDF and the pretrained all-MiniLM-L6-v2 Sentence Transformer. Model caching and sample selection are documented with the experiment. With TF-IDF fitted inside each cross-validation fold, Linear SVM macro F1 is 0.8281 for TF-IDF and 0.7715 for Sentence Transformer. K-Means silhouette favors Sentence Transformer at 0.0334 versus 0.0030. I would choose TF-IDF for sentiment classification under this setup, while the embedding model gives the more separated K-Means clusters.
+### Morphology and feature spaces
 
-The pretrained encoder truncates long reviews to its configured token limit. Both that limit and the size of the advanced sample affect how broadly these results can be applied.
+The unchanged-word baseline leads five-fold Logistic Regression macro F1 at 0.8879. Porter, Snowball and WordNet yield 0.8852, 0.8853 and 0.8866. Their collision rates are 0.4460, 0.5756 and 0.1894 respectively. WordNet here uses the default noun interpretation without POS tagging. I would retain the original forms for this pipeline. Differences are small, and these mean scores do not establish a reliable ranking without paired-fold uncertainty.
+
+Representation comparisons use the same 6,000 training documents, the same 1,000 silhouette observations and the same 100 same-label / 100 different-label distinct-document pairs. TF-IDF ranges (1,1), (1,2) and (1,3) add bigrams and trigrams cumulatively. BoW has 24,436 columns and Word2Vec has 100; bigram/trigram TF-IDF matrices hit the 50,000-feature cap. Sparse count/TF-IDF matrices are approximately 99.4–99.5% zero, while Word2Vec document means are dense.
+
+For BoW and TF-IDF, mean between-label cosine slightly exceeds within-label cosine on the fixed pairs. Word2Vec gives 0.8836 within-label and 0.8786 between-label cosine. These high, close values show substantial shared geometry across sentiment labels. Its label silhouette is 0.0158 versus 0.0043 for BoW; all scores are near zero. The t-SNE plots now use exactly 300 positive and 300 negative reviews with identical indices and explicit legends. They describe projected geometry rather than proving separable sentiment clusters.
+
+### Frozen encoder comparison
+
+The advanced comparison uses the same 1,200 seeded training reviews for both representations. With TF-IDF fitted inside each of three cross-validation folds, Linear SVM macro F1 reaches 0.8281, versus 0.7723 for the pretrained all-MiniLM-L6-v2 encoder. K-Means silhouette favors the encoder, 0.0340 versus 0.0030. I would use TF-IDF for this sentiment experiment, while recognizing that unsupervised cluster compactness rewards different structure from sentiment labels.
+
+The encoder uses external pretraining and truncates at 256 subword tokens. The advanced experiment also uses fewer reviews than the full morphology comparison, so their absolute classification scores are not controlled comparisons against each other. The conclusions remain specific to the declared samples, representations and models.
