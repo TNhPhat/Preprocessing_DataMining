@@ -38,7 +38,7 @@ python -m pip install -r requirements.txt
 jupyter-book build book --all --warningiserror
 ```
 
-For reproducible Word2Vec initialization, set `PYTHONHASHSEED` to `42` before launching the build (`$env:PYTHONHASHSEED="42"` in PowerShell, or `export PYTHONHASHSEED=42` on macOS/Linux). The publishing workflow sets the same value.
+The custom Word2Vec trainer uses fixed NumPy and PyTorch seeds on CPU. For a consistent Python process seed, set `PYTHONHASHSEED` to `42` before launching the build (`$env:PYTHONHASHSEED="42"` in PowerShell, or `export PYTHONHASHSEED=42` on macOS/Linux). The publishing workflow sets the same value.
 
 Open `book/_build/html/index.html`. The build executes the notebooks. The first build needs internet access to download the datasets, which the notebooks cache under `data/raw/`. Save generated data under `data/processed/` if needed. Both directories are excluded from version control except for their placeholders.
 
@@ -50,7 +50,9 @@ Select **GitHub Actions** as the Pages source in the repository settings. The pu
 
 The text chapter also downloads the NLTK WordNet corpus and the pretrained all-MiniLM-L6-v2 model on its first run. Allow several minutes for the complete build on CPU. Subsequent builds reuse cached downloads. Cross-validation learns TF-IDF vocabularies inside each fold. Feature-space plots use seeded subsets documented in the notebook.
 
-The dependency file pins the Word2Vec and Sentence Transformer implementation packages together with compatible Hugging Face and PyTorch versions. The notebook timeout is 900 seconds per cell.
+Word2Vec Skip-gram with negative sampling is implemented directly with PyTorch in `book/text_methods.py`. The same module packs word-cloud text with matplotlib bounding boxes. No third-party Word2Vec trainer or word-cloud layout package is used. The dependency file pins the permitted implementation libraries and the packages explicitly requested by the assignment, including compatible Sentence Transformer, Hugging Face and PyTorch versions. The notebook timeout is 900 seconds per cell.
+
+Run `python -m unittest discover -s tests -v` to check the custom loss, deterministic training and rendered word-cloud layout. After editing `book/text_methods.py`, clear the notebook execution cache with `jupyter-book clean book --all` before building. GitHub Actions starts from a fresh book build and runs these checks automatically.
 
 ## Experiments and generated results
 
