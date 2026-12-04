@@ -14,6 +14,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      PYTHONHASHSEED: "42"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
