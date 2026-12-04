@@ -3,6 +3,16 @@
 - **Student:** Trương Nhật Phát
 - **Student ID (MSSV):** 24127008
 
+## Course information
+
+| Item | Details |
+| --- | --- |
+| Course | Khai thác dữ liệu và ứng dụng (Data Mining and Applications) |
+| Course code | CSC14004 |
+| Class | 24KHMT1 |
+| Semester | 1, academic year 2026–2027 |
+| Instructors | [GS.TS. Lê Hoài Bắc](https://sdh-new.hcmus.edu.vn/danh-sach-giao-su/); [ThS. Huỳnh Lâm Hải Đăng](https://www.ctda.hcmus.edu.vn/wp-content/uploads/2026/05/DSSV_DK_THKL_22CLC_THANG_08_2026.pdf#page=6); [ThS. Nguyễn Ngọc Đức](https://www.fit.hcmus.edu.vn/files/download/457a97db-f74c-40ab-b3df-73d7e957f0e2/2339#page=4) |
+
 This individual project uses Python notebooks to compare preprocessing techniques on two types of data. The notebooks and comparative report form one Jupyter Book.
 
 [Open the Jupyter Book on GitHub Pages](https://tnhphat.github.io/Preprocessing_DataMining/)
